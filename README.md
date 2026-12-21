@@ -1,32 +1,36 @@
 # Swan
 
-**A desktop study planner built with React and Electron.** Plan a study session, check off the work and see how your week went.
+A desktop study planner that turns a project into small, checkable steps. Schedule a task, start a focus session and see what you finished across the week.
 
-[Watch the short demo (WebM)](https://raw.githubusercontent.com/SARAH-SA-KURA/Swan/main/docs/swan.webm) · [Run Swan locally](#run-swan-locally) · [Explore the planner](src/components/Planner)
+[Watch the sample walkthrough](https://raw.githubusercontent.com/SARAH-SA-KURA/Swan/main/docs/swan.webm) · [Run locally](#run-swan-locally) · [Read the agenda logic](src/utils/agenda.js) · [Build checks](https://github.com/SARAH-SA-KURA/Swan/actions)
 
-![Swan dashboard showing two completed Java tasks, daily habits, a focus summary and the next class](docs/dashboard.png)
+![Swan Dashboard with a task checklist, habit rings, event timeline and adjustable sleep dial](docs/dashboard.png)
 
 ## Why I built Swan
 
-I often spent more time planning my studies than starting them. I wanted to open one app and see the next small thing I could do. For my Java project, “study Java” became “create a Flashcard class” and “display a question with JSP.” Each step gives me something concrete to finish.
+“Study Java” never told me what to do first. “Make the Show Answer button work” did. I built Swan so that the next step in a project stays visible alongside classes, habits and the time available to work.
 
-I chose the swan as a visual theme for a quiet study space. The illustrations, soft colors and small timer are details I wanted to see every day.
+## A study session in Swan
 
-## From a class to a completed task
+1. **Choose a step.** Open a study folder in Planner, pick an exercise and put it on a date. Switch between Day, Week and Month.
+2. **Work on it.** Use the floating focus timer while coding. Capture questions in Notes or review a voice transcription before inserting it.
+3. **Check it off.** Dashboard and Planner share task completion. Select a bar in Today’s Activity to find the next unfinished item.
+4. **Look back.** Compare 7, 14 or 30 days in Reports. Select a date in the yearly grid to see recorded activity.
 
-| 1 · Plan the work | 2 · Start a session |
+| Planner | Reports |
 | --- | --- |
-| ![Planner showing a class and a separate checklist](docs/planner.png) | ![Focus timer with a weekly activity chart](docs/focus.png) |
-| Pick a date, open a study folder and schedule a practice exercise. | Start the timer, keep it visible while coding and review the time spent. |
+| ![Planner with separate events and tasks](docs/planner.png) | ![Focus and completion trends for a sample week](docs/reports.png) |
 
-A French class at 10:30 is an **event**. Practicing ten sentences afterwards is a **task**. Swan keeps the class on the calendar and counts the practice toward my progress.
+The screenshots and video use fictional data and a simulated calendar.
 
-- **Planner and Dashboard** share checkboxes. Prefix a Google Calendar event with `[Task] ` to display it as a task in Swan. Some study and routine titles are [recognized automatically](src/utils/agenda.js).
-- **Study folders** collect steps across dates for Java, Oracle, networks, web development, data, systems and portfolio projects.
-- **Notes and Focus** keep questions, reflections, a floating timer and optional background sounds close at hand.
-- **Habits and Reports** show streaks, weekly activity, sleep and focus history. The dashboard also tracks water and displays prayer times.
+### What counts as progress?
 
-The screenshots and demo use sample data. Calendar entries in the demo are simulated.
+- **Events** have their own timeline. Checking attendance updates Swan locally.
+- **Tasks** can be added directly. Prefix a calendar title with `[Task] ` to show it as a checkbox. Swan also [recognizes some routine names](src/utils/agenda.js). These checks do not create Google Tasks or change the source event.
+- **Habits** repeat independently. Set a time and category, or leave the habit flexible.
+- **Goals** are separate annual checklists. The wheel opens each category without adding another task to the day.
+
+The Dashboard also includes a water log and an adjustable sleep dial. Sleep labels compare duration with the user’s plan. Exact times and duration-only entries are supported.
 
 ## How it works
 
@@ -69,8 +73,12 @@ Keep `.env` out of Git. Vite bundles client variables into the app, so never put
 | `npm run build` | Build the React interface. |
 | `npm run electron:build` | Package the desktop application for the current platform. |
 
+## Storage and privacy
+
+The desktop UI uses browser storage on the device. Treat a shared computer profile as shared storage. Signing out does not erase local records. The included source does not provide a private sync server. Calendar access is optional. Speech recognition may send audio to the speech provider.
+
 ## What I learned
 
 The hardest part was keeping the same task consistent across two screens. I used a [shared agenda](src/hooks/useAgenda.js) so Planner and Dashboard can read the same completion state. The [tests](test.cjs) cover a detail that matters every morning — completing yesterday’s exercise should leave today’s exercise unchecked.
 
-Built by [Sara Abdelwahid](https://github.com/SARAH-SA-KURA).
+Built by [@SARAH-SA-KURA](https://github.com/SARAH-SA-KURA).

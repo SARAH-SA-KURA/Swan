@@ -1,3 +1,4 @@
+import Week from '../Week';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../shared/Toast';
@@ -33,6 +34,8 @@ export default function Planner({ onNavigate = () => {} }) {
   const [aiKey] = useLocalStorage('dailyFlowAiKey', '');
   const today = dateKey(new Date());
 
+  const [night]=useLocalStorage('swanNightPlan',{bed:'22:00',wake:'06:00'});
+  const [view,chooseView]=useLocalStorage("swanPlannerView","Month");
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [mode, setMode] = useState('task'); // 'task' | 'event'
@@ -172,11 +175,18 @@ export default function Planner({ onNavigate = () => {} }) {
         </p>
       )}
 
-      <button className="btn btn-ghost" onClick={() => onNavigate('habits')}>Habits →</button>
-      <Subjects day={selected} />
-      <div className="planner-layout">
+      <div className="sbox line2" style={{marginBottom:12}}>
+        <button className="btn" onClick={()=>onNavigate('sleep')}>☾ Bedtime {night.bed} · Wake up {night.wake}</button>
+
+        <button className="dash-open-link" onClick={()=>onNavigate('habits')}>Habits →</button>
+      </div>
+      <div className="line2"><div className="pills">{['Day','Week','Month'].map(v=><button key={v} aria-pressed={view===v} onClick={()=>chooseView(v)}>{v}</button>)}</div>
+ {view==='Day'&&[-1,1].map(n=><button className="btn" key={n} onClick={()=>{let d=new Date(selected+'T12:00');d.setDate(d.getDate()+n);selectDay(dateKey(d));setMonth(d)}}>{n===1?'Next day':'Previous day'}</button>)}</div>
+ <Subjects day={selected} />
+ {view==='Week'&&<Week selected={selected} select={d=>{selectDay(d);setMonth(new Date(d+'T12:00'))}} events={agendaEvents} flow={dailyFlowData} google={google}/>}
+      <div className={view==="Month"?"planner-layout":""}>
         {/* ── Month ── */}
-        <div className="calendar-grid-panel planner-month">
+        <div style={{display:view==="Month"?undefined:"none"}} className="calendar-grid-panel planner-month">
           <div className="cal-header">
             <button className="cal-nav" onClick={() => goMonth(-1)} aria-label="Previous month">&larr;</button>
             <span className="cal-month">{month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
@@ -317,10 +327,10 @@ export default function Planner({ onNavigate = () => {} }) {
                   <span style={{ fontSize: 11, color: 'var(--text3)' }}>{tasks.filter(t => t.done).length}/{tasks.length}</span>
                   {!tasks[0]?.linked && <button className="btn btn-ghost planner-x" onClick={() => dropFolder(folderId)} aria-label={`Delete folder ${folderId}`}>&times;</button>}
                 </div>
-                {tasks.map(task => task.linked ? <label className="planner-task" key={task.id}><input type="checkbox" checked={task.done} onChange={() => flip(task.id)} />{task.name}</label> : <TaskRow key={task.id} {...rowProps(folderId, task)} />)}
+                {tasks.map(task => task.linked ? <label className="planner-task" key={task.id}><input type="checkbox" checked={task.done} onChange={() => flip(task.id,task.done)} />{task.name}</label> : <TaskRow key={task.id} {...rowProps(folderId, task)} />)}
               </div>
             ))}
-            {legacy.map(task => task.linked ? <label className="planner-task" key={task.id}><input type="checkbox" checked={task.done} onChange={() => flip(task.id)} />{task.name}</label> : <TaskRow key={task.id} {...rowProps(null, task)} />)}
+            {legacy.map(task => task.linked ? <label className="planner-task" key={task.id}><input type="checkbox" checked={task.done} onChange={() => flip(task.id,task.done)} />{task.name}</label> : <TaskRow key={task.id} {...rowProps(null, task)} />)}
             {allTasks.length === 0 && events.length === 0 && (
               <p className="planner-empty">Nothing planned for {shortLabel === 'today' || shortLabel === 'tomorrow' ? shortLabel : 'this day'} yet.</p>
             )}

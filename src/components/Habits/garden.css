@@ -1,0 +1,19 @@
+.routine .bloom{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(118deg,#febac437,#debbfd50),var(--bg2);border:1px solid var(--border);border-radius:24px;margin-bottom:20px;padding:0 5%}
+.bloom svg{width:40%;max-width:340px;align-self:end}
+.bloom h2{font:600 clamp(23px,2.6vw,38px) var(--font-heading);margin:5px 0}
+.routine small,.bloom p{color:var(--text2);font-size:12px}
+.flower{transform:scale(.59);transition:transform .4s ease-out}.flower.open{transform:scale(1)}
+.beds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:16px;margin:16px 0}
+.beds article{border:1px solid var(--border);border-radius:21px;padding:20px;background:linear-gradient(125deg,color-mix(in srgb,var(--petal) 7%,transparent),transparent),var(--bg2)}
+.habit-head{display:flex;align-items:center;gap:12px}
+.habit-head h3{font:600 17px var(--font-heading);overflow-wrap:anywhere}
+.habit-head .dash-open-link{margin-left:auto}
+.tick,.petals b{width:32px;height:32px;background:var(--bg2);color:var(--text);border-radius:50%;display:grid;place-items:center;border:1px solid var(--border);cursor:pointer}
+.tick{flex:none;border:2px solid var(--petal);font-size:17px}
+.petals{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:19px}
+.petals button{border:0;background:transparent;color:var(--text2);font-size:11px;cursor:pointer;padding:0}
+.petals b{margin:6px auto 0;border-radius:12px}
+.petals button:last-child b{outline:1px solid var(--petal);outline-offset:2px}
+.petals button:hover b{outline:2px solid var(--petal)}
+.petals button[aria-pressed=true] b,.tick[aria-pressed=true]{background:var(--petal);color:white;border-color:transparent}
+.routine details{margin:20px 0;font-size:13px}.routine summary{cursor:pointer;margin-bottom:12px}

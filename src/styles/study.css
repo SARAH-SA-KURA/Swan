@@ -1,0 +1,39 @@
+.sbox{background:var(--card-bg,var(--surface));border:1px solid var(--border);border-radius:19px;padding:20px;margin-bottom:16px;color:var(--text);min-width:0}
+.s2 h2,.s2 h3{font-family:var(--font-heading);margin:8px 0}
+.s2 h2{font-size:24px}.s2 p,.pop2 p{color:var(--text2);line-height:1.55;margin:7px 0}
+.s2 small,.mini2 small,.link2{font-size:10px;letter-spacing:1px;font-weight:700;color:var(--accent)}
+.s2 button,.s2 summary,.mini2 button,button.mini2{cursor:pointer}
+.s2 input,.s2 select,.pop2 input{max-width:100%;border:1px solid var(--border);background:var(--bg2);padding:9px;border-radius:10px;color:var(--text);min-width:0}
+.s2 input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+.hero2{background:linear-gradient(115deg,#f293b129,#c3a8ed26),var(--surface)}
+.pair2,.areas2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pills,.line2,.goal2>div,.drink2{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.line2{margin:12px 0}.pills{background:var(--bg2);padding:4px;border-radius:25px}
+.pills button,.areas2 button,.weekhead2 button,.drink2 button,.link2{background:none;color:var(--text2);padding:8px 16px;border-radius:20px;border:0;font:inherit;cursor:pointer}
+.pills button[aria-pressed=true],.weekhead2 button[aria-pressed=true]{background:var(--accent);color:white}
+.areas2{gap:6px}.areas2 button{text-align:left;background:var(--bg2)}.areas2 button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.wheel2{display:block;width:min(100%,324px);margin:auto}.goal2{padding:12px 0;border-bottom:1px solid var(--border)}.goal2>div+div{padding:8px 0 0 24px}
+.mini2{margin:0;padding:13px;text-align:left;position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px}
+.mini2 strong{font:700 21px var(--font-heading);color:var(--text)}
+.night2{background:linear-gradient(125deg,#bea2ee2b,#efb8cf19),var(--surface);align-items:center}
+button.night2{align-items:flex-start}.water2{background:linear-gradient(130deg,#7ec7ec23,#c2b3fa19),var(--surface)}
+.link2{padding:0;text-align:left;font-size:10px;color:var(--text2);font-weight:700}
+.drink2{gap:3px}.drink2 button{font-size:11px;padding:4px 6px;background:var(--bg2);border:1px solid var(--border)}
+.glass2{position:absolute;top:9px;right:10px;width:35px;height:43px;border:2px solid #96bed8;border-radius:4px 4px 12px 12px;overflow:hidden;background:#c2ebff38}
+.glass2>div{background:linear-gradient(#9ddfed,#92b9ee);position:absolute;bottom:0;width:100%;transition:height .5s}
+.glass2 img{width:28px;position:absolute;top:-10px;left:2px;max-height:26px;object-fit:contain}
+.pop2{position:absolute;z-index:20;top:92%;right:0;width:266px;box-shadow:0 10px 24px #43253822;background:var(--surface)}
+.pop2 input{width:92px}
+.week2{max-height:54vh;overflow:auto;border-radius:14px}.weekgrid2{display:grid;grid-template-columns:46px repeat(7,1fr)}
+.weekhead2{position:sticky;top:0;z-index:3;background:var(--surface);padding:5px 0}
+.weekhead2 button{padding:7px;font-weight:600;border-radius:12px}.weekhead2 small{color:inherit;font-weight:400;letter-spacing:0}
+.day2{position:relative;border-left:1px solid var(--border);background:repeating-linear-gradient(var(--border) 0 1px,transparent 1px 60px)}
+.block2{position:absolute;overflow:hidden;font-size:11px;text-align:left;color:#583f6e;background:#e7dbf7;border:0;border-left:3px solid #9775c3;padding:2px 4px;line-height:13px;border-radius:7px}
+.block2.task2{background:#fbdce6;color:#692844;border-color:#c15682}.block2:hover{filter:brightness(.95)}.now2{position:absolute;height:2px;background:var(--accent);width:100%;pointer-events:none}
+.ring2{background:conic-gradient(var(--accent) var(--pct),var(--bg3) 0);border-radius:50%;padding:10px;margin-right:10px}.ring2 b{display:grid;place-items:center;border-radius:50%;background:var(--surface);width:68px;height:68px;font-size:17px}
+.swanstats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.navbar-links{min-width:0;overflow-x:auto;flex-shrink:1}.nav-item{flex-shrink:0}
+@media(max-width:1080px){.swanstats{grid-template-columns:repeat(3,1fr)}.navbar-links .nav-item{padding-inline:8px}}
+@media(max-width:760px){.pair2{grid-template-columns:1fr}.swanstats{grid-template-columns:repeat(2,1fr)}}
+
+.glass2 img{top:0;left:1px;object-fit:contain}.glass2>div{min-height:0}.s2 .weekgrid2 button:focus-visible{outline:2px solid var(--accent)}

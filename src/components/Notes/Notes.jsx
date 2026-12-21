@@ -256,7 +256,7 @@ export default function Notes() {
 
 function Dictate({append}) {
   const recognition = useRef(null);
-  const [lang, setLang] = useState('ar-MA');
+
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
@@ -273,7 +273,7 @@ function Dictate({append}) {
     try {
       const engine = new Engine();
       recognition.current = engine;
-      engine.lang = lang;
+      engine.lang = 'en-US';
       engine.continuous = true;
       engine.onresult = e => {
         const parts = Array.from(e.results).slice(e.resultIndex).filter(r => r.isFinal);
@@ -287,9 +287,6 @@ function Dictate({append}) {
   }
   return <div>
     {Engine ? <>
-      <select aria-label="Dictation language" disabled={running} value={lang} onChange={e=>setLang(e.target.value)}>
-        <option value="ar-MA">العربية المغربية</option><option value="fr-FR">Français</option><option value="en-US">English</option>
-      </select>
       <button className="btn btn-ghost" onClick={running ? ()=>recognition.current?.stop() : start}>{running?'Stop':'🎙 Dictate'}</button>
       <small>Speech may be processed online.</small>
     </> : <small>Voice typing: click in the note and press Windows + H.</small>}

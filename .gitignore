@@ -31,3 +31,12 @@ electron-dist
 
 .env.*
 !.env.example
+
+# Local exports, test recordings and recovery files
+*.asar
+*.asar.*
+*.log
+coverage/
+playwright-report/
+test-results/
+Swan-Recovery/

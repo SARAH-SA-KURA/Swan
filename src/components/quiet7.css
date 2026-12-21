@@ -1,0 +1,51 @@
+.annual7,.routine.daily7{margin:0 auto 35px;width:100%}
+.annual7{max-width:1000px}
+.annual7 .section-header,.daily7 .section-header{margin-bottom:18px}
+.annual-layout7{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;border:1px solid var(--border);border-radius:20px;background:var(--bg2);overflow:hidden;box-shadow:0 10px 35px #45293a06}
+.annual-layout7 aside{padding:14px 14px 22px;background:color-mix(in srgb,var(--accent) 4%,var(--bg2));border-right:1px solid var(--border);height:100%}
+.dial7 svg{display:block;width:174px;margin:0 auto 12px}
+.dial7 g[role]{cursor:pointer;transform-origin:center;transition:transform .28s}
+.dial7 g[role]:hover{transform:scale(1.04)}
+.dial7 g[role]:focus:not(:focus-visible){outline:none}
+.annual7 nav button,.row7 button{cursor:pointer;color:var(--text2);background:transparent;border:none;font-size:13px}
+.annual7 nav button{display:flex;gap:11px;align-items:center;width:100%;padding:11px;border-radius:8px}
+.annual7 nav button span,.annual7 nav small{font:11px var(--font-mono);color:var(--text2)}
+.annual7 nav small{margin-left:auto}
+.annual7 nav button:hover,.annual7 nav button[aria-pressed=true]{background:var(--bg2);color:var(--text)}
+.annual7 nav button[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent);font-weight:600}
+.list7{padding:35px clamp(22px,4vw,54px);min-width:0}
+.list7 header>small,.daily7 .timeline6 h3{font:600 10px/1.4 var(--font-body,sans-serif);letter-spacing:1.5px;color:var(--text2);text-transform:uppercase}
+.list7 h2{font:500 36px var(--font-heading);letter-spacing:-.9px;margin:10px 0 16px}
+.list7 header>div,.row7,.row7 label{display:flex;align-items:center;gap:14px}
+.list7 header>div{font-size:14px;color:var(--text2);margin-bottom:24px}
+.meter7{height:4px;flex:1;background:var(--border);border-radius:4px}
+.meter7 i{background:var(--accent);display:block;height:100%;transition:width .3s}
+.row7{min-height:54px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.5;flex-wrap:wrap;padding:9px 0}
+.row7 label{cursor:pointer;flex:1;overflow-wrap:anywhere}
+.row7 input[type=checkbox]{appearance:none;border:1.5px solid var(--text2);width:17px;height:17px;cursor:pointer;flex:none;border-radius:5px;display:grid;place-content:center}
+.row7 input:checked{background:var(--accent);border-color:var(--accent)}
+.row7 input:checked:after{content:'✓';color:white;font-size:12px}
+.row7 input:checked+span{color:var(--text2);text-decoration:line-through}
+.row7 input:not([type=checkbox]){padding:8px;min-width:120px;flex:1;border:0;color:inherit;background:none;font:inherit}
+.row7 button{font-size:12px;padding:6px}
+.row7 button:hover{color:var(--accent)}
+.new7{border:1px solid var(--border);border-radius:10px;padding:4px 9px;margin:21px 0 0;min-height:44px}
+.new7 button{background:var(--accent);color:white;border-radius:7px;padding:7px 14px}
+.new7 button:disabled{opacity:.5}.new7 button:hover{color:white}
+.routine.daily7{max-width:748px}
+.daily7 .bloom{border-radius:15px;padding:0 22px;min-height:100px;margin-bottom:14px}
+.daily7 .bloom h2{font-size:23px;margin:3px 0}
+.daily7 .prof5 img{width:98px}
+.daily7 .prof5 span{font-size:13px;padding:8px 12px}
+.daily7 .timeline6{margin:12px auto}
+.daily7 .timeline6 h3{margin:17px 0 7px}
+.daily7 .timeline6 article{padding:0 15px;gap:14px;border-radius:11px;font-size:13px;margin:4px 0;min-height:52px}
+.daily7 .timeline6 article>div{padding:7px 0;min-width:0}
+.daily7 .timeline6 b{font-weight:600}
+.daily7 .timeline6 time{font-size:13px;width:63px;flex:none;padding:17px 0}
+.daily7 .timeline6 time:after{height:8px;width:8px;right:-4px;top:calc(50% - 4px)}
+.daily7 .timeline6 small{font-size:11px;margin-top:2px}
+.daily7 .tick{width:24px;height:24px;font-size:13px;border-width:1.5px}
+.daily7 .timeline6 em{padding:2px 7px;font-size:10px}
+@media(max-width:760px){.annual-layout7{grid-template-columns:1fr}.annual-layout7 aside{display:flex;align-items:center}.dial7 svg{width:120px}.annual7 nav{display:grid;grid-template-columns:1fr 1fr;flex:1}.annual7 nav button{gap:5px;padding:7px}.annual7 nav button span{display:none}.daily7 .prof5 span{display:none}}
+@media(prefers-reduced-motion:no-preference){.dial7 svg{animation:arrive7 .5s ease-out}.list7 header{animation:fade7 .28s ease-out}@keyframes arrive7{from{transform:rotate(-18deg);opacity:.3}}@keyframes fade7{from{opacity:.4;transform:translateY(3px)}}}

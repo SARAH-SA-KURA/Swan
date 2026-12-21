@@ -1,4 +1,8 @@
-import { useState, useMemo } from 'react';
+import {palette,kinds,category,slot} from '../Orbit';
+import professor from '../../assets/deco/deco-chick.png';
+import './garden.css';
+import '../quiet7.css';
+import { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../shared/Toast';
 import { todayStr, dateKey } from '../../utils/helpers';
@@ -8,16 +12,21 @@ import Modal from '../shared/Modal';
 export default function Habits() {
   const { habits, addHabit, updateHabit, deleteHabit, habitLog, toggleHabitDay } = useApp();
   const showToast = useToast();
-  const today = todayStr();
+  const [today,setToday]=useState(todayStr);
+  useEffect(()=>{const t=setInterval(()=>setToday(todayStr()),30000);return ()=>clearInterval(t)},[]);
+  const [filter,choose]=useState('All');
+  const history=Array.from({length:7},(_,i)=>{const d=new Date(today+'T12:00');d.setDate(d.getDate()+i-6);return dateKey(d)});
+
 
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [form, setForm] = useState({ name: '', color: HABIT_COLORS[0], icon: '' });
+  const [form, setForm] = useState({ name: '', color: HABIT_COLORS[0], icon: '', time:'',categoryId:null });
 
-  const openAdd = () => { setEditId(null); setForm({ name: '', color: HABIT_COLORS[0], icon: '' }); setShowModal(true); };
-  const openEdit = (h) => { setEditId(h.id); setForm({ name: h.name, color: h.color, icon: h.icon || '' }); setShowModal(true); };
+  const openAdd = () => { setEditId(null); setForm({ name: '', color: HABIT_COLORS[0], icon: '', time:'',categoryId:null }); setShowModal(true); };
+  const openEdit = (h) => { setEditId(h.id); setForm({ name: h.name, color: h.color, icon: h.icon || '',time:slot(h),categoryId:h.categoryId??category(h.name) }); setShowModal(true); };
 
   const handleSave = () => {
+    if(!editId)choose('All');
     if (!form.name.trim()) return;
     if (editId) {
       updateHabit(editId, form);
@@ -34,102 +43,63 @@ export default function Habits() {
   const getStreak = (habitId) => {
     let streak = 0;
     const d = new Date();
+    if(!habitLog[habitId+'_'+today])d.setDate(d.getDate()-1);
     while (habitLog[`${habitId}_${dateKey(d)}`]) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
 
-  const get30 = (habitId) => {
-    let done = 0;
-    for (let i = 0; i < 30; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (habitLog[`${habitId}_${dateKey(d)}`]) done++; }
-    return done;
-  };
-
-  const doneToday = habits.filter(h => habitLog[`${h.id}_${today}`]).length;
-
-  return (
-    <div>
-      <div className="section-header">
-        <h2 className="section-title">Habits</h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 12, color: 'var(--text3)' }}>{doneToday}/{habits.length} today</span>
-          <button className="btn btn-primary" onClick={openAdd}>+ New Habit</button>
-        </div>
-      </div>
-
-      {habits.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: 40, color: 'var(--text3)' }}>
-          <p>No habits yet. Create your first habit to start tracking!</p>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {habits.map(h => {
-            const streak = getStreak(h.id);
-            const done30 = get30(h.id);
-            const pct = Math.round((done30 / 30) * 100);
-            const isDone = habitLog[`${h.id}_${today}`];
-            return (
-              <div key={h.id} style={{
-                display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px',
-                background: 'var(--bg2)', border: `1px solid ${isDone ? h.color + '40' : 'var(--border)'}`,
-                borderRadius: 'var(--radius)', transition: 'all 0.2s',
-                borderLeftWidth: 3, borderLeftColor: h.color,
-              }}>
-                {/* Check circle */}
-                <div
-                  onClick={() => toggleHabitDay(h.id, today)}
-                  style={{
-                    width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
-                    border: `2px solid ${isDone ? h.color : 'var(--border)'}`,
-                    background: isDone ? h.color : 'transparent',
-                    cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 13, color: '#fff', transition: 'all 0.15s',
-                  }}
-                >
-                  {isDone && '\u2713'}
-                </div>
-
-                {/* Name */}
-                <span style={{
-                  flex: 1, fontSize: 14, fontWeight: 600,
-                  color: isDone ? 'var(--text3)' : 'var(--text)',
-                  textDecoration: isDone ? 'line-through' : 'none',
-                }}>{h.name}</span>
-
-                {/* 30-day mini bar */}
-                <div style={{ width: 80, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ flex: 1, height: 4, background: 'var(--bg4)', borderRadius: 2, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${pct}%`, background: h.color, borderRadius: 2, transition: 'width 0.5s' }} />
-                  </div>
-                  <span style={{ fontSize: 10, color: 'var(--text3)', minWidth: 28 }}>{pct}%</span>
-                </div>
-
-                {/* Streak */}
-                {streak > 0 && (
-                  <span style={{ fontSize: 11, color: 'var(--gold)', fontWeight: 700, minWidth: 30, textAlign: 'center' }}>{streak}d</span>
-                )}
-
-                {/* Edit + Delete */}
-                <button className="btn btn-ghost" onClick={() => openEdit(h)} style={{ padding: '2px 6px', fontSize: 11 }}>&#9998;</button>
-                <button className="btn btn-ghost" onClick={() => handleDelete(h.id)} style={{ padding: '2px 6px', fontSize: 11, color: 'var(--red)' }}>&times;</button>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
+  const checked=h=>!!habitLog[h.id+'_'+today];
+  const done=habits.filter(checked).length;
+  const shown=habits.filter(h=>filter==='All'||checked(h)===(filter==='Done'));
+  const sorted=[...shown].sort((a,b)=>(slot(a)||'99').localeCompare(slot(b)||'99'));
+  const period=h=>!slot(h)?3:slot(h)<'12:00'?0:slot(h)<'18:00'?1:2;
+  const next=sorted.find(h=>slot(h)&&!checked(h));
+  return <div className="routine daily7">
+    <div className="section-header"><h2 className="section-title">Habits</h2><button className="btn btn-primary" onClick={openAdd}>+ New Habit</button></div>
+    <header className="bloom">
+     <div><small>{new Date(today+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</small>
+     <h2>{!habits.length?'Pick your first habit':done===habits.length?'Class dismissed!':done?'Look at you go!':'A fresh start'}</h2>
+     <p aria-live="polite">{done} of {habits.length} complete today</p></div>
+     <div className="prof5"><span key={done}>{!habits.length?'I brought the syllabus.':done===habits.length?'Full marks. I checked twice.':!done?'Page one. We meet again.':done===habits.length-1?'One left. No plot twists.':'I saw that checkmark!'}</span>
+      <img src={professor} alt="A little chick"/></div>
+    </header>
+    <div className="line2"><div className="pills">{['All','To do','Done'].map(k=><button key={k} aria-pressed={k===filter} onClick={()=>choose(k)}>{k}</button>)}</div></div>
+    <div className="timeline6">{['Morning','Afternoon','Evening','Any time'].map((label,i)=>{
+     const rows=sorted.filter(h=>period(h)===i);
+     return rows.length>0&&<section key={label}><h3>{label}</h3>
+      {rows.map(h=>{
+       const k=h.categoryId??category(h.name);
+       return <article key={h.id} style={{'--petal':palette[k]}} className={next===h?'next6':''}>
+        <time>{slot(h)||'Flex'}</time>
+        <div><b>{h.name}</b>{next===h&&<em>Next</em>}<small>{kinds[k]} · {getStreak(h.id)} day streak</small></div>
+        <button className="dash-open-link" onClick={()=>openEdit(h)}>Edit</button>
+        <button className="tick" aria-pressed={checked(h)} aria-label={'Today · '+h.name} onClick={()=>toggleHabitDay(h.id,today)}>{checked(h)?'✓':''}</button>
+       </article>
+      })}
+     </section>
+    })}</div>
+    {!!habits.length&&<details><summary>Last seven days · Edit history</summary>
+    {habits.map(h=><div key={h.id} style={{'--petal':h.color}}>{h.name}<div className="petals">{history.map(d=><button key={d} title={d} aria-label={h.name+' '+d} aria-pressed={!!habitLog[h.id+'_'+d]} onClick={()=>toggleHabitDay(h.id,d)}>{d.slice(5)}<b>{habitLog[h.id+'_'+d]?'✓':'–'}</b></button>)}</div></div>)}</details>}
+    {!shown.length&&<p>{!habits.length?'Choose a habit below or add your own.':filter==='Done'?'Your completed habits will appear here.':'All done for today.'}</p>}
+    <details open={!habits.length}><summary>Ideas for my routine</summary><div className="line2">
+    {['Pick a daily priority','Take a stretch break','Drink water regularly','Read for five minutes','Write a journal entry','Review a lesson','Practise a language','Take a quiet break'].filter(name=>!habits.some(h=>h.name.toLowerCase()===name.toLowerCase())).map(name=><button className="btn" key={name} onClick={()=>{openAdd();setForm(f=>({...f,name}));choose('All')}}>+ {name}</button>)}
+    </div></details>
       {showModal && (
         <Modal
           title={editId ? 'Edit Habit' : 'New Habit'}
           onClose={() => setShowModal(false)}
           actions={
             <>
+              {editId&&<button className="btn" onClick={()=>{if(confirm('Remove this habit?')){handleDelete(editId);setShowModal(false)}}}>Remove</button>}
               <button className="btn" onClick={() => setShowModal(false)}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSave}>Save</button>
             </>
           }
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <input type="text" placeholder="Habit name" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} autoFocus />
+            <label>Time (optional) <input type="time" value={form.time||''} onChange={e=>setForm({...form,time:e.target.value})}/></label>
+            <label>Category <select value={form.categoryId??category(form.name)} onChange={e=>setForm({...form,categoryId:+e.target.value})}>{kinds.map((k,i)=><option key={k} value={i}>{k}</option>)}</select></label>
+            <input type="text" placeholder="Habit name"  value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} autoFocus />
             <div>
               <label style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 6, display: 'block' }}>Color</label>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -148,6 +118,5 @@ export default function Habits() {
           </div>
         </Modal>
       )}
-    </div>
-  );
+    </div>;
 }

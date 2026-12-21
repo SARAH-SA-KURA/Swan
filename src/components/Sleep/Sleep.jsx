@@ -1,3 +1,4 @@
+import {Night} from '../Wellness';
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../shared/Toast';
@@ -15,12 +16,13 @@ export default function Sleep() {
   const quote = SLEEP_QUOTES[Math.floor(Date.now() / 86400000) % SLEEP_QUOTES.length];
 
   const handleLog = () => {
-    if (!bedtime || !wakeup) return;
+    if (!bedtime || !wakeup || bedtime===wakeup) return;
     const [bh, bm] = bedtime.split(':').map(Number);
     const [wh, wm] = wakeup.split(':').map(Number);
     let hours = (wh + wm / 60) - (bh + bm / 60);
     if (hours < 0) hours += 24;
     hours = Math.round(hours * 10) / 10;
+    if(sleepData[today]&&!confirm("Replace today’s sleep record?"))return;
     setSleep(today, { bedtime, wakeup, hours, date: today });
     showToast(`Logged ${hours}h sleep`, 'success');
     setBedtime('');
@@ -45,7 +47,7 @@ export default function Sleep() {
         <h2 className="section-title">Sleep Tracker</h2>
       </div>
 
-      {/* Quote */}
+      <Night/>
       {quote && (
         <div className="ayah-card" style={{ marginBottom: 20 }}>
           <p style={{ fontSize: 14, color: 'var(--text2)', fontStyle: 'italic' }}>"{quote.text}"</p>
@@ -72,7 +74,7 @@ export default function Sleep() {
       {/* Stats */}
       <div className="dash-stats" style={{ marginBottom: 20 }}>
         <div className="stat-card">
-          <div className="stat-value">{sleepData[today]?.hours || 0}h</div>
+          <div className="stat-value">{Math.round((sleepData[today]?.hours||0)*100)/100}h</div>
           <div className="stat-label">Today</div>
         </div>
         <div className="stat-card">
@@ -94,7 +96,7 @@ export default function Sleep() {
               <div className="sleep-bar" style={{ width: `${Math.min((e.hours / 10) * 100, 100)}%`, background: e.hours >= 7 ? 'var(--green)' : e.hours >= 5 ? 'var(--amber)' : 'var(--red)' }} />
             </div>
             <span className="sleep-hours" style={{ color: e.hours >= 7 ? 'var(--green)' : e.hours >= 5 ? 'var(--amber)' : 'var(--red)' }}>
-              {e.hours}h
+              {Math.round(e.hours*100)/100}h
             </span>
           </div>
         ))}

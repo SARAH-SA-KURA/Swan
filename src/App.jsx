@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import './styles/study.css';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppProvider } from './context/AppContext';
@@ -9,18 +10,20 @@ import Navbar from './components/Layout/Navbar';
 import InfoStrip from './components/shared/InfoStrip';
 import CommandPalette from './components/shared/CommandPalette';
 import Dashboard from './components/Dashboard/Dashboard';
-import Habits from './components/Habits/Habits';
-import Focus from './components/Focus/Focus';
-import Sleep from './components/Sleep/Sleep';
-import Prayers from './components/Prayers/Prayers';
-import Planner from './components/Planner/Planner';
-import Reports from './components/Reports/Reports';
-import Notes from './components/Notes/Notes';
 import FloatingTimer from './components/shared/FloatingTimer';
 import MusicPlayer from './components/Music/MusicPlayer';
 import MiniTimerBridge from './components/mini/MiniTimerBridge';
 import FocusSoundsBridge from './components/Music/FocusSoundsBridge';
 import { useTelegramBot } from './hooks/useTelegramBot';
+
+const Goals = lazy(() => import('./components/Goals'));
+const Habits = lazy(() => import('./components/Habits/Habits'));
+const Focus = lazy(() => import('./components/Focus/Focus'));
+const Sleep = lazy(() => import('./components/Sleep/Sleep'));
+const Prayers = lazy(() => import('./components/Prayers/Prayers'));
+const Planner = lazy(() => import('./components/Planner/Planner'));
+const Reports = lazy(() => import('./components/Reports/Reports'));
+const Notes = lazy(() => import('./components/Notes/Notes'));
 
 // Runs Telegram reminders and commands in the background (renders nothing)
 function TelegramBot() {
@@ -30,6 +33,7 @@ function TelegramBot() {
 
 const PAGES = {
   dashboard: Dashboard,
+  goals: Goals,
   planner: Planner,
   calendar: Planner,   // old page ids still open the Planner
   habits: Habits,
@@ -42,6 +46,7 @@ const PAGES = {
 };
 
 function MainApp() {
+
   const { user, loading, needsName } = useAuth();
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [showCmd, setShowCmd] = useState(false);
@@ -85,7 +90,9 @@ function MainApp() {
         {/* The Dashboard already shows a verse in its Daily Dhikr card */}
         {currentPage !== 'dashboard' && <InfoStrip />}
         <div className="content">
-          <PageComponent onNavigate={setCurrentPage} />
+          <Suspense fallback={<div role="status">Loading…</div>}>
+              <PageComponent onNavigate={setCurrentPage} />
+            </Suspense>
         </div>
       </div>
 

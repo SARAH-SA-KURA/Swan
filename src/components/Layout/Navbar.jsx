@@ -13,6 +13,7 @@ import Sticker from '../shared/Sticker';
 
 const NAV_PAGES = [
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'goals', label: 'Goals' },
   { id: 'planner',   label: 'Planner' },
   { id: 'habits',    label: 'Habits' },
   { id: 'focus',     label: 'Focus' },

@@ -3,18 +3,13 @@ import { tasksForDay, toggleTaskDone, MANUAL_FOLDER } from '../../utils/dailyFlo
 import { useApp } from '../../context/AppContext';
 
 const topics = {
-  'Java': ['Recall · Show Answer with JavaScript','Create a Flashcard class','Display a question with JSP','Handle a POST in a Servlet'],
-  'Oracle': ['Create FLASHCARDS','Insert and read three cards','Connect Recall through JDBC'],
-  'Networks': ['Test ping between two PCs','Configure two VLANs'],
-  'Web': ['Build a React form','Validate a request in PHP'],
-  'Data': ['Analyse a CSV in Python','Compare results with Excel'],
-  'Systems': ['Test Windows permissions','Test UNIX permissions'],
-  'Portfolio': ['Recall','Network lab','Administration lab','Sales analysis','Order tracker'],
+  Reading: ['Choose a chapter', 'Summarize three key ideas'],
+  Practice: ['Try a sample problem', 'Check the solution'],
+  Projects: ['Sketch a prototype', 'Test the first version'],
 };
-
 export default function Subjects({ day, compact = false }) {
   const { dailyFlowData: flow, setDailyFlowData: save } = useApp();
-  const [subject, choose] = useState('Java');
+  const [subject, choose] = useState('Reading');
   const [name, setName] = useState('');
   const rows = Object.entries(flow || {}).flatMap(([date, data]) =>
     tasksForDay(data).filter(t => t.studyTopic).map(t => ({ ...t, date })));
@@ -31,16 +26,16 @@ export default function Subjects({ day, compact = false }) {
   function progress(topic) {
     const list = rows.filter(t => t.studyTopic === topic);
     const count = list.filter(t => t.done).length;
-    const total = topic === 'Portfolio' ? 5 : list.length;
+    const total = list.length;
     return topic + ' ' + count + '/' + total;
   }
   if (compact) return <div style={{display:'flex', flexWrap:'wrap', gap:12, fontSize:12}}>
-    {Object.keys(topics).filter(k => k === 'Portfolio' || rows.some(t => t.studyTopic === k))
+    {Object.keys(topics).filter(k => rows.some(t => t.studyTopic === k))
       .map(k => <span key={k}>{progress(k)}</span>)}
   </div>;
   const list = rows.filter(t => t.studyTopic === subject);
   return <details className="dash-card" style={{marginBottom:12}}>
-    <summary style={{cursor:'pointer'}}>Study folders · {progress('Portfolio')}</summary>
+    <summary style={{cursor:'pointer'}}>Study folders · {progress(subject)}</summary>
     <div style={{display:'flex', flexWrap:'wrap', gap:6, marginBlock:12}}>
       {Object.keys(topics).map(k => <button key={k} className={'task-filter'+(k===subject?' active':'')}
         onClick={() => choose(k)}>{progress(k)}</button>)}
