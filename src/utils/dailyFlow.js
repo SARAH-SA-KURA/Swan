@@ -73,3 +73,27 @@ export function toggleTaskDone(flowData, day, folderId, taskId) {
   if (!dayData[folderId]) return flowData;
   return { ...flowData, [day]: { ...dayData, [folderId]: flip(dayData[folderId]) } };
 }
+
+
+// Copy unfinished tasks to another day without deleting today's history.
+// Repeated transfers are idempotent thanks to the source task reference.
+export function carryUnfinishedTasks(flowData, fromDay, toDay) {
+  if (fromDay === toDay) return flowData;
+  const pending = tasksForDay(flowData?.[fromDay]).filter(t => !t.done);
+  if (!pending.length) return flowData;
+  const target = flowData[toDay] || {};
+  const folders = Array.isArray(target) ? { [MANUAL_FOLDER]: target } : { ...target };
+  let changed = false;
+  for (const task of pending) {
+    const folder = task.folderId || MANUAL_FOLDER;
+    const list = folders[folder] || [];
+    const sourceRef = fromDay + ':' + folder + ':' + task.id;
+    if (list.some(t => t.carrySource === sourceRef)) continue;
+    folders[folder] = [...list, {
+      ...task, id: newId(), done: false, linked: false,
+      carrySource: sourceRef, carriedFrom: fromDay
+    }];
+    changed = true;
+  }
+  return changed ? { ...flowData, [toDay]: folders } : flowData;
+}
