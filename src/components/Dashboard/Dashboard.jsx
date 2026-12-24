@@ -80,6 +80,7 @@ export default function Dashboard({ onNavigate = () => {} }) {
         </div>
         <div className="quote5"><small>Today's quote</small><p>“{quote.text}”</p><span>— {quote.author}</span></div>
       </header>
+      <DailyTimeline tasks={tasks} events={todayEvents} habits={habits} habitLog={habitLog} today={today} flip={flip} toggleHabitDay={toggleHabitDay} setDailyFlowData={setDailyFlowData} onNavigate={onNavigate} />
       <div className="dash-row-today">
         <DashTasksCard flip={flip}
           today={today}
@@ -178,4 +179,45 @@ function DashTasksCard({ flip, today, dailyFlowData, setDailyFlowData, onOpen })
       </form>
     </div>
   );
+}
+/* One chronological overview, without changing the existing task and habit storage. */
+function DailyTimeline({ tasks, events, habits, habitLog, today, flip, toggleHabitDay, setDailyFlowData, onNavigate }) {
+  const [attendance, setAttendance] = useLocalStorage('swanAttendance6', {});
+  const items = [
+    ...tasks.map(t => ({
+      id: 'task-' + t.folderId + '-' + t.id, name: t.name, time: t.time || '',
+      kind: 'Task', done: !!t.done,
+      toggle: () => t.linked ? flip(t.id, t.done) : setDailyFlowData(prev => toggleTaskDone(prev, today, t.folderId, t.id))
+    })),
+    ...habits.map(h => ({
+      id: 'habit-' + h.id, name: h.name, time: slot(h) || '',
+      kind: 'Habit', done: !!habitLog[h.id + '_' + today],
+      toggle: () => toggleHabitDay(h.id, today)
+    })),
+    ...events.map((e, i) => {
+      const key = today + '|' + (e.id || e.title + i);
+      return {
+        id: 'event-' + key, name: e.title, time: e.time || '',
+        kind: 'Event', done: !!attendance[key],
+        toggle: () => setAttendance(prev => ({ ...prev, [key]: !prev[key] }))
+      };
+    })
+  ].sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const completed = items.filter(x => x.done).length;
+  return <section className="dash-card" style={{ marginBottom: 16 }} aria-label="Today's timeline">
+    <div className="day-line">
+      <h3>Today's schedule</h3>
+      <button className="dash-open-link" onClick={() => onNavigate('planner')}>Planner →</button>
+    </div>
+    <p style={{ color: 'var(--text3)', fontSize: 12, marginBottom: 10 }}>{completed} of {items.length} complete · Tasks, events & habits in one place</p>
+    <div style={{ maxHeight: 300, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 5 }}>
+      {items.map(item => <label key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 3px', borderBottom: '1px solid var(--border)', cursor: 'pointer', fontSize: 13 }}>
+        <time style={{ width: 55, flexShrink: 0, color: 'var(--text3)', fontSize: 12 }}>{item.time || 'Anytime'}</time>
+        <input type="checkbox" checked={item.done} onChange={item.toggle} style={{ accentColor: 'var(--accent)' }}/>
+        <span style={{ flex: 1, textDecoration: item.done ? 'line-through' : 'none', color: item.done ? 'var(--text3)' : 'var(--text)' }}>{item.name}</span>
+        <small style={{ color: 'var(--text3)' }}>{item.kind}</small>
+      </label>)}
+      {!items.length && <p style={{ color: 'var(--text3)', fontSize: 12 }}>Your schedule is clear. Add a task or habit to begin.</p>}
+    </div>
+  </section>;
 }
