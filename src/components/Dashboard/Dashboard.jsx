@@ -101,6 +101,16 @@ export default function Dashboard({ onNavigate = () => {} }) {
         <DayGroup day={today} events={todayEvents} open={()=>onNavigate('planner')} error={google.error}/>
         <Rest day={today} key={today} entry={sleepData[today]} open={()=>onNavigate('sleep')}/>
       </div>
+      <section className="dash-card" style={{ marginTop: 16 }} aria-label="Today's focus summary">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div>
+            <small style={{ color: 'var(--text3)' }}>TODAY'S FOCUS</small>
+            <h3 style={{ marginTop: 6, fontFamily: 'var(--font-heading)' }}>{focusHrs}h {focusMins}m</h3>
+            <span style={{ color: 'var(--text3)', fontSize: 12 }}>{focusRunning ? 'Focus session in progress' : 'Your total focused time today'}</span>
+          </div>
+          <button className="dash-open-link" onClick={() => onNavigate('focus')}>Focus page →</button>
+        </div>
+      </section>
       <Mind/>
     </div>
   );
