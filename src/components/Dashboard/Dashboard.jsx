@@ -17,7 +17,7 @@ import CardDeco from '../shared/CardDeco';
 import {Rest,Activity} from './Today8';
 import {DayGroup,slot} from '../Orbit';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import { tasksForDay, addManualTask, toggleTaskDone } from '../../utils/dailyFlow';
+import { tasksForDay, addManualTask, toggleTaskDone, carryUnfinishedTasks } from '../../utils/dailyFlow';
 
 export default function Dashboard({ onNavigate = () => {} }) {
   const {
@@ -80,6 +80,7 @@ export default function Dashboard({ onNavigate = () => {} }) {
         </div>
         <div className="quote5"><small>Today's quote</small><p>“{quote.text}”</p><span>— {quote.author}</span></div>
       </header>
+      <EveningReview today={today} tasks={tasks} setDailyFlowData={setDailyFlowData} />
       <DailyTimeline tasks={tasks} events={todayEvents} habits={habits} habitLog={habitLog} today={today} flip={flip} toggleHabitDay={toggleHabitDay} setDailyFlowData={setDailyFlowData} onNavigate={onNavigate} />
       <div className="dash-row-today">
         <DashTasksCard flip={flip}
@@ -219,5 +220,29 @@ function DailyTimeline({ tasks, events, habits, habitLog, today, flip, toggleHab
       </label>)}
       {!items.length && <p style={{ color: 'var(--text3)', fontSize: 12 }}>Your schedule is clear. Add a task or habit to begin.</p>}
     </div>
+  </section>;
+}
+
+function EveningReview({ today, tasks, setDailyFlowData }) {
+  const [visible, setVisible] = useState(false);
+  const [message, setMessage] = useState('');
+  const unfinished = tasks.filter(t => !t.done);
+  const tomorrow = new Date(today + 'T12:00:00');
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const nextDay = dateKey(tomorrow);
+  return <section className="dash-card" style={{ marginBottom: 16 }}>
+    <div className="day-line">
+      <h3>Evening wrap-up</h3>
+      <button className="dash-open-link" onClick={() => setVisible(v => !v)}>{visible ? 'Hide' : 'Review →'}</button>
+    </div>
+    <p style={{ color: 'var(--text3)', fontSize: 12 }}>{tasks.length - unfinished.length} tasks completed · {unfinished.length} unfinished</p>
+    {visible && <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <p style={{ fontSize: 13 }}>Keep your progress. Move unfinished tasks to tomorrow without deleting today's list.</p>
+      <button className="btn btn-primary" disabled={!unfinished.length} onClick={() => {
+        setDailyFlowData(prev => carryUnfinishedTasks(prev || {}, today, nextDay));
+        setMessage('Unfinished tasks copied to tomorrow. Today’s history is preserved.');
+      }}>Carry {unfinished.length} unfinished to tomorrow</button>
+      {message && <small role="status" style={{ color: 'var(--text2)' }}>{message}</small>}
+    </div>}
   </section>;
 }
