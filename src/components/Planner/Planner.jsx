@@ -198,7 +198,8 @@ export default function Planner({ onNavigate = () => {} }) {
               if (!ds) return <div key={`e${i}`} />;
               const tasks = tasksForDay(dailyFlowData?.[ds]);
               const allDone = tasks.length > 0 && tasks.every(t => t.done);
-              const hasEvents = agendaEvents.some(e => e.date === ds);
+              const eventCount = agendaEvents.filter(e => e.date === ds).length;
+              const hasEvents = eventCount > 0;
               return (
                 <button
                   key={ds}
@@ -212,6 +213,7 @@ export default function Planner({ onNavigate = () => {} }) {
                   <span className="planner-dots">
                     {tasks.length > 0 && <span className={`planner-dot${allDone ? ' done' : ''}`} />}
                     {hasEvents && <span className="planner-dot event" />}
+                    {(tasks.length > 0 || eventCount > 0) && <small style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{tasks.length + eventCount}</small>}
                   </span>
                 </button>
               );
@@ -257,12 +259,12 @@ export default function Planner({ onNavigate = () => {} }) {
             {mode === 'event' && (
               <>
                 <input type="time" value={eventTime} onChange={e => setEventTime(e.target.value)} aria-label="Event time (optional)" className="planner-time" />
-                <span className="planner-colors" role="radiogroup" aria-label="Event color">
+                <details style={{ alignSelf: 'center' }}><summary style={{ fontSize: 12, cursor: 'pointer' }}>Color</summary><span className="planner-colors" role="radiogroup" aria-label="Event color">
                   {EVENT_COLORS.map(c => (
                     <button key={c} type="button" role="radio" aria-checked={eventColor === c} aria-label={c}
                       onClick={() => setEventColor(c)} className={eventColor === c ? 'on' : ''} style={{ background: c }} />
                   ))}
-                </span>
+                </span></details>
                 {googleOn && google.account?.canWrite && (
                   <label className="planner-google-send" title="Also add this event to your Google Calendar">
                     <input type="checkbox" checked={google.sendNew} onChange={e => google.setSendNew(e.target.checked)} />
